@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink-950: #0c0a09;
+  --color-ink-900: #161210;
+  --color-ink-800: #211b18;
+  --color-ink-700: #2e2622;
+  --color-fire-400: #fb923c;
+  --color-fire-500: #f97316;
+  --color-fire-600: #ea580c;
+  --color-chili-500: #ef4444;
+  --color-chili-600: #dc2626;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--color-ink-950);
+  color: #f5f5f4;
+  color-scheme: dark;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+  /* App-like feel in the WebView: no accidental text selection on buttons/chips */
+  user-select: none;
+}
+
+textarea,
+input,
+.selectable {
+  user-select: text;
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 1rem);
+}
+
+.fire-gradient {
+  background-image: linear-gradient(135deg, var(--color-fire-500), var(--color-chili-600));
+}
+.fire-text {
+  background-image: linear-gradient(90deg, var(--color-fire-400), var(--color-chili-500));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}

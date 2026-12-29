@@ -1,0 +1,76 @@
+import { DEFAULT_MENU, type Vibe } from './brand'
+import type { PromoSections } from './parse'
+
+export type Provider = 'gemini' | 'groq'
+
+export interface Settings {
+  provider: Provider
+  geminiKey: string
+  groqKey: string
+  geminiModel: string
+  groqModel: string
+  menu: string
+}
+
+export interface HistoryItem {
+  id: string
+  createdAt: number
+  idea: string
+  vibe: Vibe
+  provider: Provider
+  model: string
+  sections: PromoSections
+  raw: string
+}
+
+const SETTINGS_KEY = 'mezbaan.settings.v1'
+const HISTORY_KEY = 'mezbaan.history.v1'
+export const HISTORY_LIMIT = 20
+
+export const DEFAULT_SETTINGS: Settings = {
+  provider: 'gemini',
+  geminiKey: '',
+  groqKey: '',
+  geminiModel: 'gemini-2.5-flash',
+  groqModel: 'llama-3.3-70b-versatile',
+  menu: DEFAULT_MENU,
+}
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key)
+    return v ? (JSON.parse(v) as T) : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function write(key: string, value: unknown): boolean {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+    return true
+  } catch {
+    return false // quota exceeded or storage disabled
+  }
+}
+
+export function loadSettings(): Settings {
+  return { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(SETTINGS_KEY, {}) }
+}
+
+export function saveSettings(s: Settings): boolean {
+  return write(SETTINGS_KEY, s)
+}
+
+export function loadHistory(): HistoryItem[] {
+  const h = read<HistoryItem[]>(HISTORY_KEY, [])
+  return Array.isArray(h) ? h.slice(0, HISTORY_LIMIT) : []
+}
+
+export function saveHistory(items: HistoryItem[]): boolean {
+  return write(HISTORY_KEY, items.slice(0, HISTORY_LIMIT))
+}
+
+export function newId(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+}

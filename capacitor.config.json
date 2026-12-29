@@ -1,0 +1,8 @@
+{
+  "appId": "in.mezbaaan.promostudio",
+  "appName": "Mezbaan Promo Studio",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0c0a09"
+  }
+}
