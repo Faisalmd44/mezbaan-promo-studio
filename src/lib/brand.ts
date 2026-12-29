@@ -6,16 +6,62 @@ export const BRAND = {
   instagram: '@mezbaann_',
   whatsapp: '7503244548',
   website: 'www.mezbaaan.in',
-  location: 'Jamia Nagar / Okhla, New Delhi',
+  email: 'contact@mezbaaan.in',
+  location: 'Abul Fazal Enclave, Jamia Nagar (Okhla), New Delhi',
   hours: '10 PM – 4 AM (every night)',
+  tagline: 'Freshly Crafted, Honestly Served.',
+  delivery: 'FREE delivery on orders of ₹300+',
 } as const
 
-// Only items/prices the owner has confirmed. Replace with the full menu in Settings → Menu.
-export const DEFAULT_MENU = `- Burgers
-- French Fries
-- Pizza
-- ₹199 Pizza Combo
-- Offer: Buy 2 Burgers, get Fries FREE`
+// Transcribed from the printed Mezbaan menu card. Editable in Settings → Menu.
+export const DEFAULT_MENU = `BURGERS
+- Veg Patty Burger ₹59
+- Paneer Burger ₹79
+- Chicken Patty Burger ₹89
+- Chicken Zinger Burger: M ₹99 | L ₹130
+- American Chicken Hot Burger: M ₹130 | L ₹140
+
+WRAPS
+- Chicken Wrap ₹79
+- Chicken Cheesy Wrap ₹89
+- American Chicken Hot Cheesy Wrap ₹99
+
+PIZZA (Small | Medium)
+- Veg Classic Corn & Cheese ₹99 | ₹149 (golden sweet corn, rich creamy cheese, freshly baked crust)
+- Farmhouse Delight ₹119 | ₹169 (vegetables, olives, capsicum, sweet corn, gooey cheese blend)
+- Mezbaan Royal Paneer ₹129 | ₹189 (soft marinated paneer cubes, fresh veggies, rich cheese)
+- Mezbaan Tandoori ₹179 | ₹249 — NEW (tandoori chicken, onion, capsicum, cheese, fluffy crust)
+- Mezbaan Loaded Chicken Feast ₹219 | ₹299 (extra chicken + extra cheese, for true chicken lovers)
+
+NEW: MEZBAAN CHICKEN MOMOS
+- Chicken Kurkure Momos, 6 pcs ₹100 (crispy outside, juicy inside, packed with flavour)
+
+CHICKEN SIDES
+- Chicken Popcorn (8 pcs) ₹99
+- Chicken Wings (5 pcs) ₹119
+
+SANDWICHES (Veg & Non-Veg)
+- Classic Veg Sandwich ₹70
+- Veg Cheese Sandwich ₹90
+- Chicken Grill Sandwich ₹90
+- Chicken Tandoori Sandwich ₹100
+
+FRENCH FRIES
+- Salted ₹50
+- Peri Peri ₹60
+- Loaded Fries ₹70
+- Chicken Loaded Fries ₹120
+
+REFRESHING DRINKS
+- Black Currant Mojito ₹99
+- Blueberry Mojito ₹119
+- Drinks & water at MRP
+
+COMBO MASTI
+- Chicken Loaded Feast Pizza + Fries + Drink ₹349
+
+DELIVERY
+- FREE delivery on orders of ₹300+`
 
 export type Vibe = 'funny' | 'urgent' | 'cinematic'
 
@@ -87,6 +133,9 @@ export function buildSystemPrompt(menu: string): string {
 - Instagram: ${BRAND.instagram}
 - WhatsApp orders: ${BRAND.whatsapp}
 - Website: ${BRAND.website}
+- Email: ${BRAND.email}
+- Tagline: "${BRAND.tagline}"
+- Delivery: ${BRAND.delivery}
 - Location: ${BRAND.location}
 - Timings: ${BRAND.hours}. A late-night food spot: open when everything else is closed.
 - Audience: Jamia Millia students, young professionals, gamers, night-shift workers and late-night cravers in Jamia Nagar, Okhla, Batla House, Shaheen Bagh, Abul Fazal and nearby areas.
@@ -98,6 +147,9 @@ ${menu.trim() || DEFAULT_MENU}
 - Write captions, reel dialogue and voiceover in natural Hinglish (Roman-script Hindi + English), the way Delhi youth actually talk.
 - Only mention items, prices and offers that appear in the MENU above or in the user's idea. NEVER invent prices, discounts or items.
 - Every caption must have a clear CTA with WhatsApp ${BRAND.whatsapp} and the timings.
+- When it fits, mention ${BRAND.delivery} (great for pushing combos and group orders).
+- Pizzas come in Small and Medium only. Quote the exact size price; never say "Large pizza".
+- An offer that is in the user's idea but not on the menu (e.g. a special combo tonight) is allowed, but use exactly the price/terms the user wrote.
 - Keep it halal-friendly and family-safe. No alcohol, no vulgarity, no competitor bashing.
 - Do not add any intro, outro, commentary or markdown headings outside the 4 sections.
 
