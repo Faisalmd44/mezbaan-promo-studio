@@ -38,7 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   provider: 'gemini',
   geminiKey: '',
   groqKey: '',
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: 'gemini-3.5-flash-lite',
   groqModel: 'llama-3.3-70b-versatile',
   menu: DEFAULT_MENU,
   igUserId: '17841477887581467',
@@ -66,8 +66,13 @@ function write(key: string, value: unknown): boolean {
   }
 }
 
+// Models Google has deprecated; saved settings using them move to the current default.
+const RETIRED_GEMINI = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash']
+
 export function loadSettings(): Settings {
-  return { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(SETTINGS_KEY, {}) }
+  const s = { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(SETTINGS_KEY, {}) }
+  if (RETIRED_GEMINI.includes(s.geminiModel.trim())) s.geminiModel = DEFAULT_SETTINGS.geminiModel
+  return s
 }
 
 export function saveSettings(s: Settings): boolean {

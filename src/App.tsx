@@ -8,7 +8,7 @@ import { PosterEditor } from './components/PosterEditor'
 import { SettingsModal } from './components/SettingsModal'
 import { TemplatesView } from './components/TemplatesView'
 import { Logo } from './components/ui'
-import { ApiError, activeModel, generateText } from './lib/ai'
+import { ApiError, activeModel, generateText, modelLabel } from './lib/ai'
 import { BRAND, buildSystemPrompt, buildUserPrompt, type Vibe } from './lib/brand'
 import { parseSections } from './lib/parse'
 import type { PosterFields, PosterTemplate } from './lib/posters/types'
@@ -172,20 +172,26 @@ export default function App() {
 
         {tab === 'create' && (
           <>
-            <div className="mb-5">
-              <h2 className="text-[22px] font-semibold tracking-tight">
+            <div className="mb-6">
+              <button
+                type="button"
+                onClick={() => setShowSettings(true)}
+                className="mb-3 inline-flex h-7 items-center gap-2 rounded-full border border-line bg-obsidian-900 pr-3 pl-2 text-[12px] font-medium text-zinc-300 active:border-line-strong"
+                aria-label="AI provider and model, tap to change"
+              >
+                <span className={`h-2 w-2 rounded-full ${hasKey(settings.provider) ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]' : 'bg-amber-400'}`} />
+                {modelLabel(activeModel(settings))}
+                <span className="text-zinc-600">·</span>
+                <span className="text-zinc-500">{providerName(settings.provider)}</span>
+                {!hasKey(settings.provider) && (
+                  <span className="ml-1 flex items-center gap-1 text-fire-500">
+                    <KeyRound size={11} /> Add key
+                  </span>
+                )}
+              </button>
+              <h2 className="text-[26px] leading-[1.15] font-semibold">
                 What are we <span className="text-fire">promoting</span> tonight?
               </h2>
-              <div className="mt-1.5 flex items-center justify-between text-[12px] text-zinc-500">
-                <span>
-                  {providerName(settings.provider)} · <span className="font-mono text-[11px]">{activeModel(settings)}</span>
-                </span>
-                {!hasKey(settings.provider) && (
-                  <button type="button" onClick={() => setShowSettings(true)} className="flex items-center gap-1 font-medium text-fire-500">
-                    <KeyRound size={12} /> Add API key
-                  </button>
-                )}
-              </div>
             </div>
 
             <GeneratorForm
@@ -261,7 +267,7 @@ export default function App() {
             </div>
           ) : (
             <>
-              <h2 className="mb-4 text-[22px] font-semibold tracking-tight">History</h2>
+              <h2 className="mb-4 text-[26px] leading-tight font-semibold">History</h2>
               <HistoryView
                 items={history}
                 onOpen={(item) => {

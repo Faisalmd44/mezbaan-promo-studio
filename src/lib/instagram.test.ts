@@ -148,3 +148,21 @@ const permalink = (c: Call) => (c.url.includes('/M1?') ? { json: { permalink: 'h
 }
 
 console.log('instagram: all tests passed')
+
+// 10. Connection tests
+{
+  const { testInstagram, testSupabase } = await import('./instagram.ts')
+  const ok = mock([(c) => (c.url.includes('fields=username') ? { json: { username: 'mezbaann_' } } : undefined)])
+  assert.deepEqual(await testInstagram(cfg, ok.f), { ok: true, message: '@mezbaann_' })
+  const bad = mock([() => ({ status: 400, json: { error: { code: 190, message: 'expired' } } })])
+  const r = await testInstagram(cfg, bad.f)
+  assert.equal(r.ok, false)
+  assert.match(r.message, /expired/)
+
+  const pub = mock([() => ({ status: 400, json: { statusCode: '404', error: 'not_found', message: 'Object not found' } })])
+  assert.equal((await testSupabase(cfg, pub.f)).ok, true)
+  assert.equal(pub.calls[0].url, 'https://abc.supabase.co/storage/v1/object/public/posters/__mezbaan_probe__.jpg')
+  const nob = mock([() => ({ status: 400, json: { statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' } })])
+  assert.match((await testSupabase(cfg, nob.f)).message, /not found or not public/)
+}
+console.log('instagram: connection tests passed')

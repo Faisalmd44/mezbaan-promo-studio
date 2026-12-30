@@ -120,3 +120,41 @@ export async function generateText(
     ? callGemini(key, model, system, user, signal)
     : callGroq(key, model, system, user, signal)
 }
+
+/** "gemini-3.5-flash-lite" → "Gemini 3.5 Flash-Lite", "llama-3.3-70b-versatile" → "Llama 3.3 70B". */
+export function modelLabel(id: string): string {
+  const m = id.trim()
+  const g = m.match(/^gemini-(\d+(?:\.\d+)?)-([a-z-]+?)(?:-(preview|latest|\d{2,}.*))?$/i)
+  if (g) {
+    const tier = g[2]
+      .split('-')
+      .map((w) => w[0].toUpperCase() + w.slice(1))
+      .join('-')
+    return `Gemini ${g[1]} ${tier}${g[3] === 'preview' ? ' (Preview)' : ''}`
+  }
+  const l = m.match(/^llama-(\d+(?:\.\d+)?)-(\d+b)/i)
+  if (l) return `Llama ${l[1]} ${l[2].toUpperCase()}`
+  return m
+}
+
+export type TestResult = { ok: boolean; message: string }
+
+/** Cheap check that the key works and the model exists (no tokens spent). */
+export async function testProvider(s: Settings, provider: Provider, f: typeof fetch = fetch): Promise<TestResult> {
+  const key = (provider === 'gemini' ? s.geminiKey : s.groqKey).trim()
+  const model = activeModel(s, provider).trim()
+  if (!key) return { ok: false, message: 'No key' }
+  try {
+    const res =
+      provider === 'gemini'
+        ? await f(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}`, { headers: { 'x-goog-api-key': key } })
+        : await f(`https://api.groq.com/openai/v1/models/${encodeURIComponent(model)}`, { headers: { Authorization: `Bearer ${key}` } })
+    if (res.ok) return { ok: true, message: modelLabel(model) }
+    if (res.status === 404) return { ok: false, message: 'Key OK, model not found' }
+    if (res.status === 400 || res.status === 401 || res.status === 403) return { ok: false, message: 'Key rejected' }
+    if (res.status === 429) return { ok: true, message: 'Key OK (rate limited now)' }
+    return { ok: false, message: `HTTP ${res.status}` }
+  } catch {
+    return { ok: false, message: 'No connection' }
+  }
+}
