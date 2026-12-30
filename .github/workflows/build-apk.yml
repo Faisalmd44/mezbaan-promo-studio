@@ -3,6 +3,7 @@ name: Build Android APK
 on:
   push:
     branches: [ "main" ]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -27,9 +28,6 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Install Capacitor packages
-        run: npm install @capacitor/core @capacitor/cli @capacitor/android
-
       - name: Build web app
         run: npm run build
 
@@ -37,6 +35,19 @@ jobs:
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
+          fi
+
+      # App launcher icon from public/logo.png (skipped if the file is missing; never blocks the APK)
+      - name: Generate Android app icon
+        continue-on-error: true
+        run: |
+          if [ -f public/logo.png ]; then
+            mkdir -p assets
+            cp public/logo.png assets/icon-only.png
+            cp public/logo.png assets/icon-foreground.png
+            npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#0A0A0B' --iconBackgroundColorDark '#0A0A0B'
+          else
+            echo "public/logo.png not found, keeping default icon"
           fi
 
       - name: Sync Capacitor Android

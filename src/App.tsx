@@ -1,31 +1,38 @@
-import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, KeyRound, RotateCcw, Settings as SettingsIcon, TriangleAlert, WifiOff } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { BottomNav, type Tab } from './components/BottomNav'
 import { GeneratorForm } from './components/GeneratorForm'
 import { HistoryView } from './components/HistoryView'
 import { OutputCards } from './components/OutputCards'
+import { PosterEditor } from './components/PosterEditor'
 import { SettingsModal } from './components/SettingsModal'
+import { TemplatesView } from './components/TemplatesView'
+import { Logo } from './components/ui'
 import { ApiError, activeModel, generateText } from './lib/ai'
 import { BRAND, buildSystemPrompt, buildUserPrompt, type Vibe } from './lib/brand'
 import { parseSections } from './lib/parse'
+import type { PosterFields, PosterTemplate } from './lib/posters/types'
 import {
   HISTORY_LIMIT,
   loadHistory,
+  loadPosterState,
   loadSettings,
   newId,
   saveHistory,
+  savePosterState,
   saveSettings,
   type HistoryItem,
+  type PosterState,
   type Provider,
   type Settings,
 } from './lib/storage'
-
-type View = 'create' | 'history'
 
 const providerName = (p: Provider) => (p === 'gemini' ? 'Gemini' : 'Groq')
 
 export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings)
   const [history, setHistory] = useState<HistoryItem[]>(loadHistory)
-  const [view, setView] = useState<View>('create')
+  const [tab, setTab] = useState<Tab>('create')
   const [showSettings, setShowSettings] = useState(false)
 
   const [idea, setIdea] = useState('')
@@ -36,8 +43,23 @@ export default function App() {
   const [openedHistory, setOpenedHistory] = useState<HistoryItem | null>(null)
   const [online, setOnline] = useState(navigator.onLine)
 
+  const [posters, setPosters] = useState<PosterState>(loadPosterState)
+  const [editing, setEditing] = useState<PosterTemplate | null>(null)
+
   const abortRef = useRef<AbortController | null>(null)
   const resultRef = useRef<HTMLDivElement | null>(null)
+  const headerRef = useRef<HTMLElement | null>(null)
+
+  // Expose header height so sticky sub-bars sit right under it.
+  useLayoutEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const update = () => document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`)
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   useEffect(() => {
     const up = () => setOnline(true)
@@ -55,6 +77,11 @@ export default function App() {
     saveHistory(items)
   }
 
+  const updatePosters = (next: PosterState) => {
+    setPosters(next)
+    savePosterState(next)
+  }
+
   const hasKey = (p: Provider) => !!(p === 'gemini' ? settings.geminiKey : settings.groqKey).trim()
 
   async function generate(provider: Provider = settings.provider) {
@@ -66,13 +93,7 @@ export default function App() {
     setError(null)
 
     try {
-      const raw = await generateText(
-        settings,
-        provider,
-        buildSystemPrompt(settings.menu),
-        buildUserPrompt(idea, vibe),
-        ctrl.signal,
-      )
+      const raw = await generateText(settings, provider, buildSystemPrompt(settings.menu), buildUserPrompt(idea, vibe), ctrl.signal)
       const { sections } = parseSections(raw)
       const item: HistoryItem = {
         id: newId(),
@@ -106,70 +127,64 @@ export default function App() {
     else setShowSettings(true)
   }
 
+  const closeEditor = useCallback(() => setEditing(null), [])
   const otherProvider: Provider = settings.provider === 'gemini' ? 'groq' : 'gemini'
+
+  const changeTab = (t: Tab) => {
+    setTab(t)
+    setOpenedHistory(null)
+    window.scrollTo({ top: 0 })
+  }
 
   return (
     <div className="mx-auto min-h-dvh max-w-lg">
-      {/* Header */}
-      <header className="safe-top sticky top-0 z-20 border-b border-ink-800 bg-ink-950/90 px-4 pb-3 backdrop-blur">
+      <header ref={headerRef} className="safe-top sticky top-0 z-20 border-b border-line bg-obsidian-950/75 px-4 pb-3 backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <div className="fire-gradient grid h-10 w-10 place-items-center rounded-xl text-xl shadow-lg shadow-fire-600/40">🔥</div>
+          <Logo size={38} />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-extrabold leading-tight">
-              <span className="fire-text">Mezbaan</span> Promo Studio
+            <h1 className="truncate text-[17px] leading-tight font-semibold tracking-tight">
+              Mezbaan <span className="font-normal text-zinc-500">Promo Studio</span>
             </h1>
-            <p className="truncate text-[11px] text-stone-500">
+            <p className="flex items-center gap-1.5 truncate text-[11px] text-zinc-500">
+              <span className={`h-1.5 w-1.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-zinc-600'}`} />
               {BRAND.instagram} · {BRAND.hours.split(' (')[0]}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowSettings(true)}
-            className="grid h-10 w-10 place-items-center rounded-xl border border-ink-700 bg-ink-900 text-lg active:bg-ink-800"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-obsidian-900 text-zinc-400 transition active:scale-95 active:text-white"
             aria-label="Settings"
           >
-            ⚙️
+            <SettingsIcon size={18} />
           </button>
-        </div>
-
-        {/* View tabs */}
-        <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-ink-900 p-1">
-          {(['create', 'history'] as View[]).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => {
-                setView(v)
-                setOpenedHistory(null)
-              }}
-              className={`rounded-lg py-2 text-sm font-semibold transition ${
-                view === v ? 'bg-ink-700 text-white' : 'text-stone-500'
-              }`}
-            >
-              {v === 'create' ? '✨ Create' : `🗂️ History (${history.length})`}
-            </button>
-          ))}
         </div>
       </header>
 
-      <main className="safe-bottom px-4 pt-4">
+      <main className="px-4 pt-5 pb-32">
         {!online && (
-          <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
-            📴 You're offline. History still works; generating needs internet.
+          <div className="mb-4 flex items-center gap-2.5 rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] px-3.5 py-2.5 text-[13px] text-amber-200/90">
+            <WifiOff size={15} className="shrink-0" />
+            Offline. Templates and History still work; generating needs internet.
           </div>
         )}
 
-        {view === 'create' && (
+        {tab === 'create' && (
           <>
-            <div className="mb-4 flex items-center justify-between text-xs text-stone-500">
-              <span>
-                Using <b className="text-stone-300">{providerName(settings.provider)}</b> · {activeModel(settings)}
-              </span>
-              {!hasKey(settings.provider) && (
-                <button type="button" onClick={() => setShowSettings(true)} className="font-semibold text-fire-400 underline">
-                  Add API key
-                </button>
-              )}
+            <div className="mb-5">
+              <h2 className="text-[22px] font-semibold tracking-tight">
+                What are we <span className="text-fire">promoting</span> tonight?
+              </h2>
+              <div className="mt-1.5 flex items-center justify-between text-[12px] text-zinc-500">
+                <span>
+                  {providerName(settings.provider)} · <span className="font-mono text-[11px]">{activeModel(settings)}</span>
+                </span>
+                {!hasKey(settings.provider) && (
+                  <button type="button" onClick={() => setShowSettings(true)} className="flex items-center gap-1 font-medium text-fire-500">
+                    <KeyRound size={12} /> Add API key
+                  </button>
+                )}
+              </div>
             </div>
 
             <GeneratorForm
@@ -187,79 +202,94 @@ export default function App() {
             />
 
             {error && (
-              <div className="mt-4 rounded-2xl border border-chili-600/50 bg-chili-600/10 p-4 text-sm text-red-200">
-                <p className="font-semibold">⚠️ {error.message}</p>
+              <div className="mt-4 rounded-2xl border border-red-500/25 bg-red-500/[0.07] p-4 text-[13px] text-red-200">
+                <p className="flex gap-2 font-medium">
+                  <TriangleAlert size={16} className="mt-px shrink-0 text-red-400" />
+                  {error.message}
+                </p>
                 {(error.isRateLimit || error.status === 503 || error.status === 500) && (
-                  <button
-                    type="button"
-                    onClick={switchAndRetry}
-                    className="fire-gradient mt-3 w-full rounded-xl py-2.5 font-semibold text-white"
-                  >
-                    {hasKey(otherProvider)
-                      ? `Switch to ${providerName(otherProvider)} & retry`
-                      : `Add a ${providerName(otherProvider)} key to switch`}
+                  <button type="button" onClick={switchAndRetry} className="btn-fire mt-3 w-full rounded-xl py-2.5 font-semibold">
+                    {hasKey(otherProvider) ? `Switch to ${providerName(otherProvider)} & retry` : `Add a ${providerName(otherProvider)} key to switch`}
                   </button>
                 )}
               </div>
             )}
 
             {result && (
-              <div ref={resultRef} className="mt-8 scroll-mt-32">
-                <h2 className="mb-1 text-base font-bold">Tonight's promo 🍔</h2>
-                <p className="mb-2 text-xs text-stone-500">Saved to History automatically.</p>
+              <div ref={resultRef} className="mt-10 scroll-mt-24">
+                <div className="mb-2 flex items-baseline justify-between">
+                  <h2 className="text-[17px] font-semibold tracking-tight">Tonight's promo</h2>
+                  <span className="text-[11px] text-zinc-500">Saved to History</span>
+                </div>
                 <OutputCards sections={result.sections} raw={result.raw} />
               </div>
             )}
           </>
         )}
 
-        {view === 'history' &&
+        {tab === 'templates' && <TemplatesView edits={posters.edits} onOpen={setEditing} />}
+
+        {tab === 'history' &&
           (openedHistory ? (
             <div>
               <button
                 type="button"
                 onClick={() => setOpenedHistory(null)}
-                className="mb-3 text-sm font-semibold text-fire-400"
+                className="mb-3 flex items-center gap-1 text-[13px] font-medium text-zinc-400"
               >
-                ← Back to history
+                <ChevronLeft size={16} /> History
               </button>
-              <div className="mb-4 rounded-2xl border border-ink-700 bg-ink-900 p-4">
-                <p className="text-[11px] uppercase tracking-wider text-stone-500">
-                  {new Date(openedHistory.createdAt).toLocaleString('en-IN')} · {openedHistory.model}
+              <div className="surface mb-3 rounded-3xl p-4">
+                <p className="text-[11px] text-zinc-500">
+                  {new Date(openedHistory.createdAt).toLocaleString('en-IN')} · <span className="font-mono">{openedHistory.model}</span>
                 </p>
-                <p className="selectable mt-1 text-[15px] text-stone-200">{openedHistory.idea}</p>
+                <p className="selectable mt-1.5 text-[15px] leading-snug text-zinc-100">{openedHistory.idea}</p>
                 <button
                   type="button"
                   onClick={() => {
                     setIdea(openedHistory.idea)
                     setVibe(openedHistory.vibe)
-                    setView('create')
-                    setOpenedHistory(null)
-                    window.scrollTo({ top: 0 })
+                    changeTab('create')
                   }}
-                  className="mt-3 text-xs font-semibold text-fire-400 underline"
+                  className="mt-3 flex items-center gap-1.5 text-[12px] font-medium text-fire-500"
                 >
-                  ↻ Reuse this idea
+                  <RotateCcw size={13} /> Reuse this idea
                 </button>
               </div>
               <OutputCards sections={openedHistory.sections} raw={openedHistory.raw} />
             </div>
           ) : (
-            <HistoryView
-              items={history}
-              onOpen={(item) => {
-                setOpenedHistory(item)
-                window.scrollTo({ top: 0 })
-              }}
-              onDelete={(id) => updateHistory(history.filter((h) => h.id !== id))}
-              onClear={() => updateHistory([])}
-            />
+            <>
+              <h2 className="mb-4 text-[22px] font-semibold tracking-tight">History</h2>
+              <HistoryView
+                items={history}
+                onOpen={(item) => {
+                  setOpenedHistory(item)
+                  window.scrollTo({ top: 0 })
+                }}
+                onDelete={(id) => updateHistory(history.filter((h) => h.id !== id))}
+                onClear={() => updateHistory([])}
+              />
+            </>
           ))}
 
-        <p className="mt-10 text-center text-[11px] text-stone-600">
+        <p className="mt-12 text-center text-[11px] text-zinc-700">
           {BRAND.name} · WhatsApp {BRAND.whatsapp} · {BRAND.website}
         </p>
       </main>
+
+      <BottomNav tab={tab} onTab={changeTab} historyCount={history.length} />
+
+      {editing && (
+        <PosterEditor
+          tpl={editing}
+          fields={posters.edits[editing.id] ?? editing.defaults}
+          ratio={posters.ratio}
+          onChange={(f: PosterFields) => updatePosters({ ...posters, edits: { ...posters.edits, [editing.id]: f } })}
+          onRatio={(ratio) => updatePosters({ ...posters, ratio })}
+          onClose={closeEditor}
+        />
+      )}
 
       {showSettings && (
         <SettingsModal

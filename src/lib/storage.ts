@@ -1,5 +1,6 @@
 import { DEFAULT_MENU, type Vibe } from './brand'
 import type { PromoSections } from './parse'
+import type { PosterFields, Ratio } from './posters/types'
 
 export type Provider = 'gemini' | 'groq'
 
@@ -73,4 +74,21 @@ export function saveHistory(items: HistoryItem[]): boolean {
 
 export function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+// Poster Studio: remember text edits per template and the last chosen aspect ratio.
+const POSTERS_KEY = 'mezbaan.posters.v1'
+
+export interface PosterState {
+  ratio: Ratio
+  edits: Record<string, PosterFields>
+}
+
+export function loadPosterState(): PosterState {
+  const s = read<Partial<PosterState>>(POSTERS_KEY, {})
+  return { ratio: s.ratio === 'post' ? 'post' : 'story', edits: s.edits && typeof s.edits === 'object' ? s.edits : {} }
+}
+
+export function savePosterState(s: PosterState): boolean {
+  return write(POSTERS_KEY, s)
 }

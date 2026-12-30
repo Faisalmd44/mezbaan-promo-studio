@@ -114,7 +114,7 @@ export async function generateText(
 ): Promise<string> {
   const key = (provider === 'gemini' ? settings.geminiKey : settings.groqKey).trim()
   const name = provider === 'gemini' ? 'Gemini' : 'Groq'
-  if (!key) throw new ApiError(`No ${name} API key saved. Open Settings (⚙️) and paste your key.`)
+  if (!key) throw new ApiError(`No ${name} API key saved. Open Settings (gear icon, top-right) and paste your key.`)
   const model = activeModel(settings, provider).trim()
   return provider === 'gemini'
     ? callGemini(key, model, system, user, signal)
