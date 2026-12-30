@@ -1,4 +1,6 @@
+import { Clapperboard, Flame, Laugh, LoaderCircle, Timer, X } from 'lucide-react'
 import { PRESETS, VIBES, type Vibe } from '../lib/brand'
+import { PRESET_ICONS, SectionLabel, Segmented } from './ui'
 
 interface Props {
   idea: string
@@ -10,6 +12,8 @@ interface Props {
   onCancel: () => void
 }
 
+const VIBE_ICONS = { funny: Laugh, urgent: Timer, cinematic: Clapperboard }
+
 export function GeneratorForm({ idea, vibe, loading, onIdea, onVibe, onGenerate, onCancel }: Props) {
   return (
     <form
@@ -17,39 +21,49 @@ export function GeneratorForm({ idea, vibe, loading, onIdea, onVibe, onGenerate,
         e.preventDefault()
         onGenerate()
       }}
-      className="space-y-5"
+      className="space-y-6"
     >
       <div>
-        <label htmlFor="idea" className="mb-2 block text-sm font-semibold text-stone-300">
-          Aaj ka idea / weather / offer
-        </label>
-        <textarea
-          id="idea"
-          rows={4}
-          value={idea}
-          onChange={(e) => onIdea(e.target.value)}
-          placeholder="e.g. Aaj thand hai, Buy 2 Burgers get Free Fries promote karna hai"
-          className="w-full resize-none rounded-2xl border border-ink-700 bg-ink-900 px-4 py-3 text-base text-stone-100 placeholder:text-stone-600 outline-none transition focus:border-fire-500 focus:ring-2 focus:ring-fire-500/30"
-        />
+        <SectionLabel>Tonight's idea</SectionLabel>
+        <div className="surface rounded-3xl p-1 transition focus-within:border-fire-500/50 focus-within:shadow-[0_0_0_4px_rgba(255,85,0,0.08)]">
+          <textarea
+            id="idea"
+            rows={4}
+            value={idea}
+            onChange={(e) => onIdea(e.target.value)}
+            placeholder="Aaj thand hai, Buy 2 Burgers get Free Fries promote karna hai…"
+            className="w-full resize-none bg-transparent px-4 pt-3 pb-1 text-[16px] leading-relaxed text-zinc-100 placeholder:text-zinc-600 outline-none"
+          />
+          <div className="flex items-center justify-between px-4 pb-2.5 text-[11px] text-zinc-600">
+            <span>Weather, mood, offer, anything</span>
+            {idea && (
+              <button type="button" onClick={() => onIdea('')} className="flex items-center gap-1 text-zinc-500 active:text-zinc-300">
+                <X size={12} /> Clear
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Quick presets</p>
-        <div className="flex flex-wrap gap-2">
+        <SectionLabel>Quick presets</SectionLabel>
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
           {PRESETS.map((p) => {
             const active = idea === p.idea
+            const Icon = PRESET_ICONS[p.icon]
             return (
               <button
                 key={p.label}
                 type="button"
                 onClick={() => onIdea(p.idea)}
-                className={`rounded-full border px-3.5 py-2 text-sm font-medium transition active:scale-95 ${
+                className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition active:scale-[0.97] ${
                   active
-                    ? 'border-fire-500 bg-fire-500/15 text-fire-400'
-                    : 'border-ink-700 bg-ink-900 text-stone-300'
+                    ? 'border-fire-500/50 bg-fire-500/10 text-white'
+                    : 'border-line bg-obsidian-900 text-zinc-400'
                 }`}
               >
-                {p.emoji} {p.label}
+                <Icon size={15} className={active ? 'text-fire-500' : 'text-zinc-500'} />
+                {p.label}
               </button>
             )
           })}
@@ -57,42 +71,32 @@ export function GeneratorForm({ idea, vibe, loading, onIdea, onVibe, onGenerate,
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Vibe</p>
-        <div className="grid grid-cols-3 gap-1 rounded-2xl border border-ink-700 bg-ink-900 p-1" role="radiogroup">
-          {VIBES.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              role="radio"
-              aria-checked={vibe === v.id}
-              onClick={() => onVibe(v.id)}
-              className={`rounded-xl px-1 py-2.5 text-center text-xs font-semibold leading-tight transition ${
-                vibe === v.id ? 'fire-gradient text-white shadow-md shadow-fire-600/30' : 'text-stone-400'
-              }`}
-            >
-              <span className="block text-lg">{v.emoji}</span>
-              {v.label}
-            </button>
-          ))}
-        </div>
+        <SectionLabel>Vibe</SectionLabel>
+        <Segmented
+          value={vibe}
+          onChange={onVibe}
+          options={VIBES.map((v) => ({ value: v.id, label: v.short, icon: VIBE_ICONS[v.id] }))}
+        />
       </div>
 
       {loading ? (
         <button
           type="button"
           onClick={onCancel}
-          className="flex w-full items-center justify-center gap-3 rounded-2xl border border-fire-500/50 bg-ink-900 py-4 text-base font-bold text-fire-400"
+          className="surface flex w-full items-center justify-center gap-2.5 rounded-2xl py-4 text-[15px] font-semibold text-zinc-300"
         >
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-fire-500 border-t-transparent" />
-          Cooking your promo… (tap to cancel)
+          <LoaderCircle size={18} className="animate-spin text-fire-500" />
+          Cooking your promo
+          <span className="text-zinc-600">· tap to cancel</span>
         </button>
       ) : (
         <button
           type="submit"
           disabled={!idea.trim()}
-          className="fire-gradient w-full rounded-2xl py-4 text-lg font-extrabold tracking-wide text-white shadow-xl shadow-chili-600/30 transition active:scale-[0.98] disabled:opacity-40 disabled:shadow-none"
+          className="btn-fire flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-[16px] font-semibold tracking-tight transition active:scale-[0.985] disabled:opacity-35 disabled:shadow-none"
         >
-          🔥 Generate Content
+          <Flame size={18} strokeWidth={2.4} />
+          Generate Content
         </button>
       )}
     </form>

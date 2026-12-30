@@ -1,3 +1,4 @@
+import { Check, Copy, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { copyText } from '../lib/clipboard'
 
@@ -10,23 +11,25 @@ export function CopyButton({ text, label = 'Copy' }: { text: string; label?: str
     return () => clearTimeout(t)
   }, [state])
 
+  const Icon = state === 'ok' ? Check : state === 'fail' ? X : Copy
   return (
     <button
       type="button"
       disabled={!text}
       onClick={async () => {
         setState((await copyText(text)) ? 'ok' : 'fail')
-        navigator.vibrate?.(15)
+        navigator.vibrate?.(12)
       }}
-      className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 disabled:opacity-40 ${
+      className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition active:scale-95 disabled:opacity-40 ${
         state === 'ok'
-          ? 'bg-emerald-500 text-white'
+          ? 'bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30'
           : state === 'fail'
-            ? 'bg-chili-600 text-white'
-            : 'fire-gradient text-white shadow-md shadow-fire-600/30'
+            ? 'bg-red-500/15 text-red-400 ring-1 ring-red-500/30'
+            : 'btn-fire'
       }`}
     >
-      {state === 'ok' ? '✓ Copied' : state === 'fail' ? 'Copy failed' : `📋 ${label}`}
+      <Icon size={14} strokeWidth={2.4} />
+      {state === 'ok' ? 'Copied' : state === 'fail' ? 'Failed' : label}
     </button>
   )
 }

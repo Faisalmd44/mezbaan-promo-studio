@@ -65,54 +65,56 @@ DELIVERY
 
 export type Vibe = 'funny' | 'urgent' | 'cinematic'
 
-export const VIBES: { id: Vibe; label: string; emoji: string; instruction: string }[] = [
+export const VIBES: { id: Vibe; label: string; short: string; instruction: string }[] = [
   {
     id: 'funny',
     label: 'Funny / Street Slang',
-    emoji: '😂',
+    short: 'Street Slang',
     instruction:
       'Funny, relatable Delhi street-slang Hinglish ("bhai", "scene kya hai", "full on"), meme energy, light roasting of late-night hunger. Never offensive.',
   },
   {
     id: 'urgent',
     label: 'Urgent Offer',
-    emoji: '⏰',
+    short: 'Urgent Offer',
     instruction:
       'High-urgency sales tone: limited time, "sirf aaj raat", clear price/offer up front, strong call-to-action to WhatsApp order NOW.',
   },
   {
     id: 'cinematic',
     label: 'Cinematic Food Porn',
-    emoji: '🎬',
+    short: 'Cinematic',
     instruction:
       'Slow, sensory, cinematic tone: cheese pulls, sizzling, steam, crunch sounds, macro close-ups. Fewer jokes, more drool-worthy description.',
   },
 ]
 
-export const PRESETS: { label: string; emoji: string; idea: string }[] = [
+export type PresetIcon = 'rain' | 'fries' | 'pizza' | 'gaming' | 'moon'
+
+export const PRESETS: { label: string; icon: PresetIcon; idea: string }[] = [
   {
     label: 'Rainy Night Cravings',
-    emoji: '🌧️',
+    icon: 'rain',
     idea: 'Baarish wali raat hai — rainy night cravings promote karni hai. Garam-garam fast food, ghar baithe WhatsApp pe order.',
   },
   {
     label: 'Buy 2 Get Fries Free',
-    emoji: '🍟',
+    icon: 'fries',
     idea: 'Buy 2 Burgers get Fries FREE offer promote karna hai — sirf aaj raat.',
   },
   {
     label: '₹199 Pizza Combo',
-    emoji: '🍕',
+    icon: 'pizza',
     idea: '₹199 Pizza Combo promote karna hai — late night value deal, pocket-friendly for students.',
   },
   {
     label: 'Weekend Gaming Squad',
-    emoji: '🎮',
+    icon: 'gaming',
     idea: 'Weekend gaming night squad ke liye group order promote karna hai — BGMI/FIFA session ke beech mein bhook ka solution.',
   },
   {
     label: 'Late Night 2 AM Hunger',
-    emoji: '🌙',
+    icon: 'moon',
     idea: 'Raat ke 2 baje bhook lagi? Sab band hai par Mezbaan 4 AM tak khula hai — late night hunger promote karna hai.',
   },
 ]
