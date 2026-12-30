@@ -26,7 +26,7 @@ export function TemplatesView({
   return (
     <div>
       <div className="mb-1">
-        <h2 className="text-[22px] font-semibold tracking-tight">Poster Studio</h2>
+        <h2 className="text-[26px] leading-tight font-semibold">Poster Studio</h2>
         <p className="text-[13px] text-zinc-500">Tap a template, edit the text, download. Works offline.</p>
       </div>
 

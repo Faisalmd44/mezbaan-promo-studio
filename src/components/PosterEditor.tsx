@@ -236,7 +236,7 @@ export function PosterEditor({
       </div>
 
       {/* Action bar */}
-      <div className="safe-bottom glass fixed inset-x-0 bottom-0 border-x-0 border-b-0 px-4 pt-3">
+      <div className="safe-bottom glass fixed inset-x-0 bottom-0 z-10 border-x-0 border-b-0 px-4 pt-3 shadow-[0_-12px_40px_-12px_rgba(0,0,0,0.8)]">
         {toast && (
           <div
             className={`absolute inset-x-4 -top-12 mx-auto flex max-w-lg items-center justify-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium ${
@@ -250,18 +250,18 @@ export function PosterEditor({
           type="button"
           onClick={openPublish}
           disabled={!online || !!busy || publish?.phase === 'running'}
-          className="btn-fire mx-auto mb-2 flex w-full max-w-lg items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold active:scale-[0.985] disabled:opacity-40 disabled:shadow-none"
+          className="btn-fire mx-auto mb-2.5 flex h-[52px] w-full max-w-lg items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold active:scale-[0.985] disabled:opacity-40 disabled:shadow-none"
         >
           {online ? <Send size={17} /> : <WifiOff size={17} />}
           {!online ? 'Post to Instagram needs internet' : destination === 'story' ? 'Post Story to Instagram' : 'Post to Instagram'}
         </button>
-        <div className="mx-auto flex max-w-lg gap-2 pb-1">
+        <div className="mx-auto flex max-w-lg gap-2.5 pb-1">
           {shareable && (
             <button
               type="button"
               onClick={() => run('share')}
               disabled={!!busy}
-              className="surface flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold text-zinc-200 active:scale-[0.98] disabled:opacity-50"
+              className="btn-outline flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl text-[14px] font-semibold active:scale-[0.98] disabled:opacity-50"
             >
               {busy === 'share' ? <LoaderCircle size={18} className="animate-spin" /> : <Share2 size={18} />}
               Share
@@ -271,7 +271,7 @@ export function PosterEditor({
             type="button"
             onClick={() => run('download')}
             disabled={!!busy}
-            className="surface flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold text-zinc-200 active:scale-[0.98] disabled:opacity-50"
+            className="btn-outline flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl text-[14px] font-semibold active:scale-[0.98] disabled:opacity-50"
           >
             {busy === 'download' ? <LoaderCircle size={18} className="animate-spin" /> : <Download size={18} />}
             Download PNG

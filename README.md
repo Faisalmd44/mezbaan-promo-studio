@@ -14,11 +14,13 @@ Stack: React 19 + Vite + TypeScript + Tailwind CSS v4 + Lucide icons. No backend
 
 ![Story templates](docs/templates-story.png)
 
-## Logo
+## App icon, name and splash
 
-Put the app logo at **`public/logo.png`** (square, 1024×1024). It is used for the header, the favicon and, in the CI build, the Android launcher icon. If it's missing the app shows a flame icon instead.
+The launcher icon is drawn in code (`scripts/icon/mark.ts`): an ember ring with shutter blades and a burger on `#121212`. `resources/android/res/` holds the rendered PNGs for every density (`mdpi` to `xxxhdpi`): `ic_launcher`, `ic_launcher_round`, the adaptive `ic_launcher_foreground` and a `ic_launcher_monochrome` for Android 13 themed icons. The mark sits inside the 66dp adaptive-icon safe zone, so circle, squircle and teardrop masks don't crop it.
 
-Posters use a text "MEZBAAN" wordmark rather than this image, because the logo says "Promo Studio" (that's the app's name, not the restaurant's).
+`scripts/android-res.mjs` (run by `npm run cap:sync` and by CI) copies those into `android/`. It also sets the launcher label to **Promo Studio**, and the splash, status bar and navigation bar colour to `#0B0B0D`.
+
+`public/logo.png` (header and favicon) is rendered from the same mark. To regenerate everything after editing the mark, see `scripts/icon/generate.ts`.
 
 ## Poster tips
 
@@ -32,13 +34,12 @@ Posters use a text "MEZBAAN" wordmark rather than this image, because the logo s
 npm install
 npm run dev          # opens on your LAN too, so you can test on your phone
 npm run build        # outputs to dist/
-npm run test:parser     # tests for the 4-section parser (Node 22+)
-npm run test:instagram  # Instagram/Supabase publishing flow with mocked fetch (Node 22+)
+npm test             # parser, Instagram flow (mocked fetch) and model-label tests (Node 22+)
 ```
 
 On first launch tap ⚙️ and paste a key:
 
-- Gemini (default `gemini-2.5-flash`): https://aistudio.google.com/apikey
+- Gemini (default `gemini-3.5-flash-lite`): https://aistudio.google.com/apikey
 - Groq (default `llama-3.3-70b-versatile`): https://console.groq.com/keys
 
 Keys live only in the phone's `localStorage`. None are in the code.

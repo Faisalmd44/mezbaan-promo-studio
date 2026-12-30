@@ -1,6 +1,6 @@
 import { Clapperboard, Flame, Laugh, LoaderCircle, Timer, X } from 'lucide-react'
 import { PRESETS, VIBES, type Vibe } from '../lib/brand'
-import { PRESET_ICONS, SectionLabel, Segmented } from './ui'
+import { PRESET_ICONS, SectionLabel } from './ui'
 
 interface Props {
   idea: string
@@ -21,11 +21,11 @@ export function GeneratorForm({ idea, vibe, loading, onIdea, onVibe, onGenerate,
         e.preventDefault()
         onGenerate()
       }}
-      className="space-y-6"
+      className="space-y-7"
     >
       <div>
         <SectionLabel>Tonight's idea</SectionLabel>
-        <div className="surface rounded-3xl p-1 transition focus-within:border-fire-500/50 focus-within:shadow-[0_0_0_4px_rgba(255,85,0,0.08)]">
+        <div className="surface glow-focus rounded-[22px] p-1">
           <textarea
             id="idea"
             rows={4}
@@ -34,8 +34,8 @@ export function GeneratorForm({ idea, vibe, loading, onIdea, onVibe, onGenerate,
             placeholder="Aaj thand hai, Buy 2 Burgers get Free Fries promote karna hai…"
             className="w-full resize-none bg-transparent px-4 pt-3 pb-1 text-[16px] leading-relaxed text-zinc-100 placeholder:text-zinc-600 outline-none"
           />
-          <div className="flex items-center justify-between px-4 pb-2.5 text-[11px] text-zinc-600">
-            <span>Weather, mood, offer, anything</span>
+          <div className="flex items-center justify-between border-t border-line/60 px-4 pt-2 pb-2.5 text-[11px] text-zinc-600">
+            <span>Weather, mood, offer: anything goes</span>
             {idea && (
               <button type="button" onClick={() => onIdea('')} className="flex items-center gap-1 text-zinc-500 active:text-zinc-300">
                 <X size={12} /> Clear
@@ -56,10 +56,10 @@ export function GeneratorForm({ idea, vibe, loading, onIdea, onVibe, onGenerate,
                 key={p.label}
                 type="button"
                 onClick={() => onIdea(p.idea)}
-                className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition active:scale-[0.97] ${
+                className={`flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition active:scale-[0.97] ${
                   active
-                    ? 'border-fire-500/50 bg-fire-500/10 text-white'
-                    : 'border-line bg-obsidian-900 text-zinc-400'
+                    ? 'border-fire-500/60 bg-fire-500/12 text-white shadow-[0_0_0_3px_rgba(255,90,31,0.08)]'
+                    : 'border-line bg-obsidian-900 text-zinc-400 active:border-line-strong'
                 }`}
               >
                 <Icon size={15} className={active ? 'text-fire-500' : 'text-zinc-500'} />
@@ -72,11 +72,27 @@ export function GeneratorForm({ idea, vibe, loading, onIdea, onVibe, onGenerate,
 
       <div>
         <SectionLabel>Vibe</SectionLabel>
-        <Segmented
-          value={vibe}
-          onChange={onVibe}
-          options={VIBES.map((v) => ({ value: v.id, label: v.short, icon: VIBE_ICONS[v.id] }))}
-        />
+        <div role="radiogroup" className="flex gap-2">
+          {VIBES.map((v) => {
+            const active = v.id === vibe
+            const Icon = VIBE_ICONS[v.id]
+            return (
+              <button
+                key={v.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => onVibe(v.id)}
+                className={`flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border px-2 text-[13px] font-medium transition active:scale-[0.97] ${
+                  active ? 'border-transparent bg-white text-obsidian-950' : 'border-line bg-obsidian-900 text-zinc-400'
+                }`}
+              >
+                <Icon size={15} className={active ? 'text-fire-500' : 'text-zinc-500'} strokeWidth={2.2} />
+                <span className="truncate">{v.short}</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {loading ? (

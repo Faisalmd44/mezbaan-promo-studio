@@ -37,27 +37,24 @@ jobs:
             npx cap add android
           fi
 
-      # App launcher icon from public/logo.png (skipped if the file is missing; never blocks the APK)
-      - name: Generate Android app icon
-        continue-on-error: true
-        run: |
-          if [ -f public/logo.png ]; then
-            mkdir -p assets
-            cp public/logo.png assets/icon-only.png
-            cp public/logo.png assets/icon-foreground.png
-            npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#0A0A0B' --iconBackgroundColorDark '#0A0A0B'
-          else
-            echo "public/logo.png not found, keeping default icon"
-          fi
-
       - name: Sync Capacitor Android
         run: npx cap sync android
+
+      # Mezbaan launcher icons (all densities), splash/status bar colours and "Promo Studio" label
+      - name: Apply Android resources
+        run: node scripts/android-res.mjs
 
       - name: Build Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Show APK label and icon
+        continue-on-error: true
+        run: |
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt
+          $AAPT dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^application(:|-icon-640)"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

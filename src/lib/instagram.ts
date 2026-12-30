@@ -273,3 +273,55 @@ export async function publishToInstagram(input: PublishInput): Promise<PublishRe
   }
   return { mediaId, permalink, imageUrl }
 }
+
+// ---------- connection tests (Settings) ----------
+
+/** Checks the token can read the Instagram account. Returns its @username. */
+export async function testInstagram(c: IgConfig, f: Fetch = fetch): Promise<{ ok: boolean; message: string }> {
+  if (!c.igUserId.trim() || !c.igAccessToken.trim()) return { ok: false, message: 'Missing ID or token' }
+  try {
+    const r = await graph<{ username?: string }>(
+      f,
+      'GET',
+      encodeURIComponent(c.igUserId.trim()),
+      { fields: 'username', access_token: c.igAccessToken.trim() },
+      'config',
+    )
+    return { ok: true, message: r.username ? `@${r.username}` : 'Connected' }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+/**
+ * Checks the bucket exists and is public by requesting a file that doesn't exist.
+ * "Object not found" means the bucket is reachable publicly. This can't verify the upload policy
+ * without uploading a file, so a real post is still the final check.
+ */
+export async function testSupabase(c: IgConfig, f: Fetch = fetch): Promise<{ ok: boolean; message: string }> {
+  if (!c.supabaseUrl.trim() || !c.supabaseAnonKey.trim() || !c.supabaseBucket.trim()) return { ok: false, message: 'Missing fields' }
+  let base: string
+  try {
+    base = normaliseSupabaseUrl(c.supabaseUrl)
+  } catch (e) {
+    return { ok: false, message: (e as Error).message }
+  }
+  try {
+    const res = await f(`${base}/storage/v1/object/public/${encodeURIComponent(c.supabaseBucket.trim())}/__mezbaan_probe__.jpg`, {
+      headers: { apikey: c.supabaseAnonKey.trim() },
+    })
+    let msg = ''
+    try {
+      const j = await res.json()
+      msg = `${j?.error ?? ''} ${j?.message ?? ''}`
+    } catch {
+      /* not JSON */
+    }
+    if (/bucket not found/i.test(msg)) return { ok: false, message: `Bucket "${c.supabaseBucket}" not found or not public` }
+    if (res.ok || /object not found|not_found/i.test(msg)) return { ok: true, message: 'Bucket is public' }
+    if (/invalid|jwt|apikey/i.test(msg) || res.status === 401) return { ok: false, message: 'Anon key rejected' }
+    return { ok: false, message: `HTTP ${res.status}${msg.trim() ? `: ${msg.trim()}` : ''}` }
+  } catch {
+    return { ok: false, message: 'Could not reach Supabase' }
+  }
+}
