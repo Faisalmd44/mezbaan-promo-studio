@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash, status bar and navigation bar. Matches the web app background. -->
+    <color name="mz_bg">#0B0B0D</color>
+    <color name="mz_accent">#FF5A1F</color>
+</resources>
