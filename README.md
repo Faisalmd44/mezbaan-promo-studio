@@ -32,7 +32,8 @@ Posters use a text "MEZBAAN" wordmark rather than this image, because the logo s
 npm install
 npm run dev          # opens on your LAN too, so you can test on your phone
 npm run build        # outputs to dist/
-npm run test:parser  # tests for the 4-section parser (plain Node)
+npm run test:parser     # tests for the 4-section parser (Node 22+)
+npm run test:instagram  # Instagram/Supabase publishing flow with mocked fetch (Node 22+)
 ```
 
 On first launch tap ⚙️ and paste a key:
@@ -45,7 +46,39 @@ If you hit a rate limit, the error box offers **Switch to Groq/Gemini & retry**,
 
 **Edit your menu in Settings → Menu, Prices & Combos.** The AI is told to only quote prices listed there, so add your real items and prices.
 
-## Build the Android APK (Capacitor)
+## 1-Tap Post to Instagram
+
+In the poster editor, **Post to Instagram** uploads the poster to Supabase Storage (to get a public HTTPS URL) and publishes it with the Instagram Graph API (`v27.0`): `POST /{ig-user-id}/media`, wait until the container is `FINISHED`, then `POST /{ig-user-id}/media_publish`.
+
+- **4:5 posters go to the feed** with the caption. **9:16 posters go to Stories** (Instagram feed posts can't be taller than 4:5, and Stories have no caption).
+- The poster is uploaded as **JPEG**, because Instagram's publishing API doesn't accept PNG. Download PNG is unchanged.
+- The caption box is pre-filled with your latest generated caption. Instagram limits: 2,200 characters, 30 hashtags.
+- If publishing fails after the upload, **Retry publishing** reuses the same container and checks whether it already went live, so you won't get a duplicate post.
+
+### Setup (once)
+
+**Meta**
+1. Your Instagram account must be a Business or Creator account linked to a Facebook Page.
+2. In a Meta developer app, generate a user access token with `instagram_basic`, `instagram_content_publish` and `pages_read_engagement`, then exchange it for a long-lived token (about 60 days). Paste it in **Settings › Instagram Auto-Post**.
+3. The Instagram Business Account ID defaults to `17841477887581467`.
+
+**Supabase**
+1. Storage › New bucket › name `posters`, tick **Public bucket**. Set the allowed MIME type to `image/jpeg` and the file size limit to `5 MB`.
+2. In the SQL editor, allow uploads to that bucket only:
+
+```sql
+create policy "Anon can upload posters"
+on storage.objects for insert to anon
+with check (bucket_id = 'posters');
+```
+
+3. Paste the Project URL and anon (or publishable) key in Settings.
+
+Supabase anon keys are public by design. With this policy, anyone who has your project URL and key can upload JPEGs (up to 5 MB) into the `posters` bucket, but can't read other buckets, overwrite files or delete anything. Uploaded posters stay in the bucket after posting. Clear them from the Supabase dashboard now and then.
+
+The Meta token is stored in the phone's `localStorage`. Anyone who can open the app on your phone could post as @mezbaann_, so keep the phone locked.
+
+ (Capacitor)
 
 Needs Android Studio + JDK 17+.
 
@@ -76,6 +109,7 @@ If an API call is ever blocked by CORS inside the APK, add this to `capacitor.co
 | `src/lib/brand.ts` | Brand facts, presets, vibes, the **system prompt** and output format |
 | `src/lib/ai.ts` | Gemini + Groq REST calls, error / rate-limit handling |
 | `src/lib/parse.ts` | Splits the AI reply into the 4 cards (`===CAPTION===` markers, heading fallback) |
+| `src/lib/instagram.ts` | Supabase upload + Instagram Graph API publishing, error messages |
 | `src/lib/storage.ts` | `localStorage` settings + last 20 history items |
 | `src/lib/posters/` | Poster Studio: canvas helpers, food illustrations, the 10 templates, PNG export |
 | `src/components/*` | Form, output cards, templates gallery, poster editor, settings sheet, history, bottom nav |

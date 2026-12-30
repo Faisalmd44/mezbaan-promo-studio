@@ -128,6 +128,7 @@ export default function App() {
   }
 
   const closeEditor = useCallback(() => setEditing(null), [])
+  const latestCaption = (result ?? history[0])?.sections.caption.trim() || null
   const otherProvider: Provider = settings.provider === 'gemini' ? 'groq' : 'gemini'
 
   const changeTab = (t: Tab) => {
@@ -288,6 +289,12 @@ export default function App() {
           onChange={(f: PosterFields) => updatePosters({ ...posters, edits: { ...posters.edits, [editing.id]: f } })}
           onRatio={(ratio) => updatePosters({ ...posters, ratio })}
           onClose={closeEditor}
+          igConfig={settings}
+          online={online}
+          caption={posters.caption ?? latestCaption ?? ''}
+          latestCaption={latestCaption}
+          onCaption={(caption) => updatePosters({ ...posters, caption })}
+          onOpenSettings={() => setShowSettings(true)}
         />
       )}
 

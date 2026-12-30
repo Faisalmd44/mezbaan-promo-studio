@@ -12,6 +12,13 @@ function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   )
 }
 
+/** Instagram's publishing API only accepts JPEG. Quality 0.92 keeps text crisp at ~300–600 KB. */
+export function toJpegBlob(canvas: HTMLCanvasElement, quality = 0.92): Promise<Blob> {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode JPEG'))), 'image/jpeg', quality),
+  )
+}
+
 function base64(canvas: HTMLCanvasElement) {
   return canvas.toDataURL('image/png').split(',')[1]
 }
