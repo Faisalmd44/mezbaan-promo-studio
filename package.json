@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host",
     "test:parser": "node --experimental-strip-types src/lib/parse.test.ts",
-    "cap:sync": "npm run build && npx cap sync android"
+    "cap:sync": "npm run build && npx cap sync android",
+    "test:instagram": "node --experimental-strip-types src/lib/instagram.test.ts"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",

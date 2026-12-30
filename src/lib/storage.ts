@@ -11,6 +11,12 @@ export interface Settings {
   geminiModel: string
   groqModel: string
   menu: string
+  // Instagram Auto-Post
+  igUserId: string
+  igAccessToken: string
+  supabaseUrl: string
+  supabaseAnonKey: string
+  supabaseBucket: string
 }
 
 export interface HistoryItem {
@@ -35,6 +41,11 @@ export const DEFAULT_SETTINGS: Settings = {
   geminiModel: 'gemini-2.5-flash',
   groqModel: 'llama-3.3-70b-versatile',
   menu: DEFAULT_MENU,
+  igUserId: '17841477887581467',
+  igAccessToken: '',
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+  supabaseBucket: 'posters',
 }
 
 function read<T>(key: string, fallback: T): T {
@@ -82,11 +93,13 @@ const POSTERS_KEY = 'mezbaan.posters.v1'
 export interface PosterState {
   ratio: Ratio
   edits: Record<string, PosterFields>
+  /** Last caption typed in the Quick Editor for Instagram posting. */
+  caption?: string
 }
 
 export function loadPosterState(): PosterState {
   const s = read<Partial<PosterState>>(POSTERS_KEY, {})
-  return { ratio: s.ratio === 'post' ? 'post' : 'story', edits: s.edits && typeof s.edits === 'object' ? s.edits : {} }
+  return { ratio: s.ratio === 'post' ? 'post' : 'story', edits: s.edits && typeof s.edits === 'object' ? s.edits : {}, caption: typeof s.caption === 'string' ? s.caption : undefined }
 }
 
 export function savePosterState(s: PosterState): boolean {
